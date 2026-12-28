@@ -300,6 +300,22 @@ extern int PD9302AAF_PowerDown(struct i2c_client *pstAF_I2Cclient,
 extern int PD9302AAF_GetFileName(unsigned char *pFileName);
 /*O7 code for HQ-404434 by liuzhihui at 2024-08-1 end*/
 
+extern int OBSIDIAN_AK7314AF_SetI2Cclient(struct i2c_client *pstAF_I2Cclient,
+				spinlock_t *pAF_SpinLock, int *pAF_Opened);
+extern long OBSIDIAN_AK7314AF_Ioctl(struct file *a_pstFile, unsigned int a_u4Command,
+				unsigned long a_u4Param);
+extern int OBSIDIAN_AK7314AF_Release(struct inode *a_pstInode, struct file *a_pstFile);
+extern int OBSIDIAN_AK7314AF_GetFileName(unsigned char *pFileName);
+
+extern int OBSIDIAN_PD9302AAF_SetI2Cclient(struct i2c_client *pstAF_I2Cclient,
+				spinlock_t *pAF_SpinLock, int *pAF_Opened);
+extern long OBSIDIAN_PD9302AAF_Ioctl(struct file *a_pstFile, unsigned int a_u4Command,
+				unsigned long a_u4Param);
+extern int OBSIDIAN_PD9302AAF_Release(struct inode *a_pstInode, struct file *a_pstFile);
+extern int OBSIDIAN_PD9302AAF_GetFileName(unsigned char *pFileName);
+extern int OBSIDIAN_AK7314AF_PowerDown(struct i2c_client *pstAF_I2Cclient,
+				int *pAF_Opened);
+
 #define LC898217AF_SetI2Cclient LC898217AF_SetI2Cclient_Main
 #define LC898217AF_Ioctl LC898217AF_Ioctl_Main
 #define LC898217AF_Release LC898217AF_Release_Main
