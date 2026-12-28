@@ -2723,6 +2723,13 @@ static void mt6358_vow_cfg_disable(struct mt6358_priv *priv)
 			   0x20c0, 0x0000);
 }
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+static struct {
+	bool active;
+	unsigned int g_mux_pga_r;
+} m_mic_timing;
+#endif
+
 static int mt6358_amic_enable(struct mt6358_priv *priv)
 {
 	unsigned int mic_type = priv->mux_select[MUX_MIC_TYPE];
@@ -2846,6 +2853,10 @@ static int mt6358_amic_enable(struct mt6358_priv *priv)
 				   0x1 << RG_AUDADCRPWRUP_SFT);
 	}
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	m_mic_timing.active = true;
+	m_mic_timing.g_mux_pga_r = mux_pga_r;
+#endif
 
 	if (IS_DCC_BASE(mic_type)) {
 		usleep_range(100, 150);
@@ -2960,6 +2971,9 @@ static void mt6358_amic_disable(struct mt6358_priv *priv)
 		regmap_write(priv->regmap, MT6358_AFE_DCCLK_CFG0, 0x2062);
 	}
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	m_mic_timing.active = false;
+#endif
 }
 
 static int mt6358_dmic_enable(struct mt6358_priv *priv)
@@ -3430,6 +3444,30 @@ static int mt_pga_right_event(struct snd_soc_dapm_widget *w,
 		__func__, event, mux);
 
 	priv->mux_select[MUX_PGA_R] = mux;
+
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	if (m_mic_timing.active) {
+		dev_info(priv->dev, "%s(), m_mic_timing.g_mux_pga_r %u, mux_pga_r %u\n",
+			 __func__, m_mic_timing.g_mux_pga_r, mux);
+		if (m_mic_timing.g_mux_pga_r != mux) {
+			regmap_update_bits(priv->regmap, MT6358_AUDENC_ANA_CON1,
+					   RG_AUDPREAMPRINPUTSEL_MASK_SFT,
+					   mux << RG_AUDPREAMPRINPUTSEL_SFT);
+			regmap_update_bits(priv->regmap, MT6358_AUDENC_ANA_CON1,
+					   RG_AUDPREAMPRON_MASK_SFT,
+					   0x1 << RG_AUDPREAMPRON_SFT);
+			regmap_update_bits(priv->regmap, MT6358_AUDENC_ANA_CON1,
+					   RG_AUDADCRINPUTSEL_MASK_SFT,
+					   ADC_MUX_PREAMPLIFIER <<
+					   RG_AUDADCRINPUTSEL_SFT);
+			usleep_range(1000, 1050);
+			regmap_update_bits(priv->regmap, MT6358_AUDENC_ANA_CON1,
+					   RG_AUDADCRPWRUP_MASK_SFT,
+					   0x1 << RG_AUDADCRPWRUP_SFT);
+		}
+		m_mic_timing.active = false;
+	}
+#endif
 	return 0;
 }
 
@@ -7888,6 +7926,10 @@ static int mt6358_platform_driver_probe(struct platform_device *pdev)
 	dev_info(priv->dev, "%s(), dev name %s\n",
 		 __func__, dev_name(&pdev->dev));
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	m_mic_timing.active = false;
+	m_mic_timing.g_mux_pga_r = 0;
+#endif
 
 	return devm_snd_soc_register_component(&pdev->dev,
 				      &mt6358_soc_component_driver,
