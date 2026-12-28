@@ -62,6 +62,9 @@ static struct quick_charge quick_charge_map[10] = {
 static struct product_name_stru product_name_map[PRODUCT_NAME_MAP_MAX_INDEX] = {
 	{"unkown", UNKOWN},
 	{"tanzanite_eea", EEA},
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	{"obsidian_eea", EEA},
+#endif
 };
 
 #if IS_ENABLED(CONFIG_BUILD_TARGET_TANZANITE)
