@@ -1566,6 +1566,18 @@ int mtk_ddic_dsi_send_cmd_with_lock(struct mtk_ddic_dsi_msg *cmd_msg,
 				blocking);
 	private = crtc->dev->dev_private;
 	mtk_crtc = to_mtk_crtc(crtc);
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	if (mtk_crtc->panel_ext->funcs->get_panel_info) {
+		char panel_name[50] = {0};
+
+		mtk_crtc->panel_ext->funcs->get_panel_info(NULL, panel_name);
+		if (strstr(panel_name, "dsi_o6_36_0f_0c_dsc_vdo")) {
+			cmd_msg->flags = MIPI_DSI_MSG_USE_LPM;
+			DDPPR_ERR("%s:-----alex---- cmd_msg->flags = %d\n",
+				__func__, cmd_msg->flags);
+		}
+	}
+#endif
 
 	if (!no_lock)
 		DDP_MUTEX_LOCK(&mtk_crtc->lock, __func__, __LINE__);
@@ -1703,6 +1715,18 @@ int mtk_ddic_dsi_wait_te_send_cmd(struct mtk_ddic_dsi_msg *cmd_msg,
 
 	private = crtc->dev->dev_private;
 	mtk_crtc = to_mtk_crtc(crtc);
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	if (mtk_crtc->panel_ext->funcs->get_panel_info) {
+		char panel_name[50] = {0};
+
+		mtk_crtc->panel_ext->funcs->get_panel_info(NULL, panel_name);
+		if (strstr(panel_name, "dsi_o6_36_0f_0c_dsc_vdo")) {
+			cmd_msg->flags = MIPI_DSI_MSG_USE_LPM;
+			DDPPR_ERR("%s:-----alex---- cmd_msg->flags = %d\n",
+				__func__, cmd_msg->flags);
+		}
+	}
+#endif
 
 
 	DDP_MUTEX_LOCK(&private->commit.lock, __func__, __LINE__);
