@@ -162,6 +162,113 @@ struct IMGSENSOR_HW_POWER_SEQ sensor_power_sequence[] = {
 	},
 #endif
 /*O7 code for HQ-390106 by geyanjie at 20240704 end*/
+#elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+#if defined(S5KHP3_SAMSUNG_MAIN_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_S5KHP3_SAMSUNG_MAIN_MIPI_RAW,
+		{
+			{AFVDD, Vol_High, 3},
+			{RST, Vol_Low, 1},
+			{SensorMCLK, Vol_High, 1},
+			{AVDD, Vol_2200, 1},
+			{DVDD, Vol_900, 1},
+			{DOVDD, Vol_1800, 1},
+			{RST, Vol_High, 7},
+		},
+	},
+#endif
+#if defined(S5KHP3_SUNNY_MAIN_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_S5KHP3_SUNNY_MAIN_MIPI_RAW,
+		{
+			{AFVDD, Vol_High, 3},
+			{RST, Vol_Low, 1},
+			{SensorMCLK, Vol_High, 1},
+			{AVDD, Vol_2200, 1},
+			{DVDD, Vol_900, 1},
+			{DOVDD, Vol_1800, 1},
+			{RST, Vol_High, 7},
+		},
+	},
+#endif
+#if defined(OV32D40_OFILM_FRONT_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_OV32D40_OFILM_FRONT_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{AVDD, Vol_2800, 1},
+			{DOVDD, Vol_1800, 1},
+			{DVDD, Vol_1200, 1},
+			{SensorMCLK, Vol_High, 5},
+			{RST, Vol_High, 8},
+		},
+	},
+#endif
+#if defined(OV32D40_TRULY_FRONT_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_OV32D40_TRULY_FRONT_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{AVDD, Vol_2800, 1},
+			{DOVDD, Vol_1800, 1},
+			{DVDD, Vol_1200, 1},
+			{SensorMCLK, Vol_High, 5},
+			{RST, Vol_High, 8},
+		},
+	},
+#endif
+#if defined(GC08A8_AAC_ULTRA_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_GC08A8_AAC_ULTRA_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{DOVDD, Vol_1800, 1},
+			{DVDD, Vol_1200, 1},
+			{AVDD, Vol_2800, 3},
+			{SensorMCLK, Vol_High, 3},
+			{RST, Vol_High, 3},
+		},
+	},
+#endif
+#if defined(GC08A8_SUNNY_ULTRA_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_GC08A8_SUNNY_ULTRA_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{DOVDD, Vol_1800, 1},
+			{DVDD, Vol_1200, 1},
+			{AVDD, Vol_2800, 3},
+			{SensorMCLK, Vol_High, 3},
+			{RST, Vol_High, 3},
+		},
+	},
+#endif
+#if defined(SC202CS_AAC_MACRO_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_SC202CS_AAC_MACRO_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{SensorMCLK, Vol_High, 1},
+			{DOVDD, Vol_1800, 1},
+			{AVDD, Vol_2800, 5},
+			{DVDD, Vol_1200, 1},
+			{RST, Vol_High, 10},
+		},
+	},
+#endif
+#if defined(SC202CS_TRULY_MACRO_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_SC202CS_TRULY_MACRO_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{SensorMCLK, Vol_High, 1},
+			{DOVDD, Vol_1800, 1},
+			{AVDD, Vol_2800, 5},
+			{DVDD, Vol_1200, 1},
+			{RST, Vol_High, 10},
+		},
+	},
+#endif
 #endif
 //O7 code for HQ-390085 by wuzhenyue at 20240702 end
 #if defined(HI1339_MIPI_RAW)
