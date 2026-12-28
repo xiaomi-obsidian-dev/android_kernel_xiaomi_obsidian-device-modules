@@ -25,6 +25,10 @@
 #include <linux/arm-smccc.h>
 #include <linux/soc/mediatek/mtk_sip_svc.h>
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+#define FTS_TS_ADD
+#endif
+
 #define SPI_CFG0_REG                      0x0000
 #define SPI_CFG1_REG                      0x0004
 #define SPI_TX_SRC_REG                    0x0008
