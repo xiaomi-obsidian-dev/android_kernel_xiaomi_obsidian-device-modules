@@ -12714,6 +12714,59 @@ void mtk_dsi_send_switch_cmd(struct mtk_dsi *dsi,
 	}
 }
 /* O7 code for HQ-423743 by p-zhangyundan at 2024/10/23 end */
+#elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+void mtk_dsi_send_switch_cmd(struct mtk_dsi *dsi,
+			struct cmdq_pkt *handle,
+			struct mtk_drm_crtc *mtk_crtc, unsigned int cur_mode, unsigned int dst_mode)
+{
+	static unsigned int last_fps;
+	unsigned int i, start = 0, counts, cur_fps;
+	struct dfps_switch_cmd *dfps_cmd = NULL;
+	struct mtk_panel_params *params = NULL;
+	struct drm_display_mode *old_mode = NULL;
+
+	old_mode = &(mtk_crtc->avail_modes[cur_mode]);
+	if (dsi->ext && dsi->ext->params)
+		params = mtk_crtc->panel_ext->params;
+	else
+		return;
+	if (dsi->slave_dsi)
+		mtk_dsi_enter_idle(dsi->slave_dsi, 0, false);
+	if (dsi->slave_dsi)
+		mtk_dsi_leave_idle(dsi->slave_dsi, 0, false);
+
+	cur_fps = drm_mode_vrefresh(old_mode);
+
+	if (params->dyn_fps.cmds_counts_switch_fps &&
+	    params->dyn_fps.long_dfps_cmds_counts) {
+		counts = params->dyn_fps.long_dfps_cmds_counts;
+		if (last_fps != params->dyn_fps.cmds_counts_switch_fps) {
+			counts = params->dyn_fps.short_dfps_cmds_counts;
+			start = params->dyn_fps.short_dfps_cmds_start_index;
+		}
+		DDPMSG("%s: change fps from %d to %d, (last_fps:%d) send ic cmd counts = %d\n",
+			__func__, cur_fps, dst_mode, last_fps, counts);
+		for (i = 0; i < counts; i++) {
+			dfps_cmd = &params->dyn_fps.dfps_cmd_table[start + i];
+			if (dfps_cmd->cmd_num == 0)
+				break;
+			if (dfps_cmd->src_fps == 0 || cur_fps == dfps_cmd->src_fps)
+				mipi_dsi_dcs_write_gce_dyn(dsi, handle, dfps_cmd->para_list,
+					dfps_cmd->cmd_num);
+		}
+	} else {
+		for (i = 0; i < MAX_DYN_CMD_NUM; i++) {
+			dfps_cmd = &params->dyn_fps.dfps_cmd_table[i];
+			if (dfps_cmd->cmd_num == 0)
+				break;
+			if (dfps_cmd->src_fps == 0 || cur_fps == dfps_cmd->src_fps)
+				mipi_dsi_dcs_write_gce_dyn(dsi, handle, dfps_cmd->para_list,
+					dfps_cmd->cmd_num);
+		}
+	}
+
+	last_fps = dst_mode;
+}
 #else
 void mtk_dsi_send_switch_cmd(struct mtk_dsi *dsi,
 			struct cmdq_pkt *handle,
@@ -14301,6 +14354,13 @@ static void mtk_dsi_vdo_timing_change(struct mtk_dsi *dsi,
 		mtk_dsi_calc_vdo_timing(dsi);
 		mtk_dsi_porch_setting(comp, handle, DSI_HFP, dsi->hfp_byte);
 		mtk_dsi_porch_setting(comp, handle, DSI_VFP, dsi->vfp);
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+		if ((dsi->mi_cfg.lhbm_en || !dsi->doze_enabled) &&
+		    drm_mode_vrefresh(&adjusted_mode) == 30)
+			DDPPR_ERR("%s, %d, lhbm is on or aod exit, skip adjust 30hz\n",
+				__func__, __LINE__);
+		else
+#endif
 		mtk_dsi_send_switch_cmd(dsi, handle, mtk_crtc, src_mode,
 					drm_mode_vrefresh(&adjusted_mode));
 		/*1.3 send cmd: start vdo mode*/
@@ -14336,6 +14396,9 @@ static void mtk_dsi_vdo_timing_change(struct mtk_dsi *dsi,
 			return;
 		}
 		cmdq_pkt_clear_event(handle, mtk_crtc->gce_obj.event[EVENT_DSI_SOF]);
+#elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+		cmdq_pkt_wfe(handle, mtk_crtc->gce_obj.event[EVENT_CMD_EOF]);
+		mtk_dsi_stop_vdo_mode(dsi, handle, __LINE__);
 #else
 		if (is_bdg_supported()) {
 			CRTC_MMP_MARK(index, mode_switch, 2, 0);
@@ -14401,6 +14464,15 @@ static void mtk_dsi_vdo_timing_change(struct mtk_dsi *dsi,
 				drm_mode_vrefresh(&adjusted_mode));
 		cmdq_pkt_wait_no_clear(handle, mtk_crtc->gce_obj.event[EVENT_DSI_SOF]);
 		mtk_dsi_porch_setting(comp, handle, DSI_VFP, vfp);
+#elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+		mtk_dsi_porch_setting(comp, handle, DSI_VFP, vfp);
+		mtk_dsi_send_switch_cmd(dsi, handle, mtk_crtc, src_mode,
+				drm_mode_vrefresh(&adjusted_mode));
+		mtk_dsi_start_vdo_mode(comp, handle, __LINE__);
+		cmdq_pkt_clear_event(handle,
+			mtk_crtc->gce_obj.event[EVENT_CMD_EOF]);
+		mtk_disp_mutex_trigger(comp->mtk_crtc->mutex[0], handle);
+		mtk_dsi_trigger(comp, handle);
 #else
 		mtk_dsi_porch_setting(comp, handle, DSI_VFP, vfp);
 #endif
