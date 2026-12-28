@@ -257,6 +257,21 @@ void monitor_low_fast_strategy(struct charger_manager *manager)
                                 }
                                 pr_err("%s stay fast but decrease 3.3, manager->thermal_board_temp = %d, manager->low_fast_ffc = %d\n", __func__, manager->thermal_board_temp, manager->low_fast_ffc);
                         }
+                        #elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+                        if((manager->soc > 38) && (manager->thermal_board_temp > 380)){
+                                if(manager->low_fast_ffc > 3500){
+                                        manager->low_fast_ffc = 4500;
+                                } else {
+                                        manager->low_fast_ffc = 3500;
+                                }
+                                pr_info("%s stay fast but cool down, manager->thermal_board_temp = %d, manager->low_fast_ffc = %d\n", __func__, manager->thermal_board_temp, manager->low_fast_ffc);
+                        }
+                        else if((manager->soc > 37) && (manager->thermal_board_temp > 410)){
+                                if(manager->low_fast_ffc >= 3500){
+                                        manager->low_fast_ffc = 3500;
+                                }
+                                pr_info("%s stay fast but low_fast_ffc = 3500, manager->thermal_board_temp = %d, manager->low_fast_ffc = %d\n", __func__, manager->thermal_board_temp, manager->low_fast_ffc);
+                        }
                         #endif
                         vote(manager->total_fcc_votable, CALL_THERMAL_DAEMON_VOTER, true, manager->low_fast_ffc);
                         vote(manager->total_fcc_votable, TEMP_THERMAL_DAEMON_VOTER, true, manager->low_fast_ffc);
