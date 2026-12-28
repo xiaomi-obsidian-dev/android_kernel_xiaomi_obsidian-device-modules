@@ -7327,6 +7327,9 @@ void mtk_drm_crtc_mode_check(struct drm_crtc *crtc,
 	struct mtk_drm_private *priv = crtc->dev->dev_private;
 	struct drm_display_mode *old_mode = NULL;
 	struct drm_display_mode *new_mode = NULL;
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	char panel_name[50] = {0};
+#endif
 
 
 	if (!new_state || !old_state)
@@ -7335,6 +7338,32 @@ void mtk_drm_crtc_mode_check(struct drm_crtc *crtc,
 	old_mtk_state = to_mtk_crtc_state(old_state);
 	new_mtk_state = to_mtk_crtc_state(new_state);
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	if (mtk_crtc->panel_ext->funcs->get_panel_info) {
+		mtk_crtc->panel_ext->funcs->get_panel_info(NULL, panel_name);
+		if (strstr(panel_name, "dsi_o6_36_0f_0c_dsc_vdo")) {
+			u64 old_idx = old_mtk_state->prop_val[CRTC_PROP_DISP_MODE_IDX];
+			u64 new_idx = new_mtk_state->prop_val[CRTC_PROP_DISP_MODE_IDX];
+
+			if (old_idx == 3 && new_idx == 0) {
+				if (old_mtk_state->prop_val[CRTC_PROP_DOZE_ACTIVE] == 1 &&
+				    !new_mtk_state->prop_val[CRTC_PROP_DOZE_ACTIVE]) {
+					skip_fps_changed = true;
+					return;
+				}
+			} else if (new_idx == 3 &&
+				   !new_mtk_state->prop_val[CRTC_PROP_DOZE_ACTIVE]) {
+				return;
+			}
+
+			if (skip_fps_changed) {
+				skip_fps_changed = false;
+				old_mtk_state->prop_val[CRTC_PROP_DISP_MODE_IDX] = 3;
+			}
+			DDPMSG("%s++ skip fps change = %d\n", __func__, skip_fps_changed);
+		}
+	}
+#endif
 
 	mtk_crtc->mode_chg = false;
 	old_mode = &old_state->adjusted_mode;
