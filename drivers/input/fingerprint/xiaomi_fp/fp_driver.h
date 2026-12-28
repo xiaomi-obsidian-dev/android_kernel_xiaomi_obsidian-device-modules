@@ -180,6 +180,8 @@ struct fp_device {
 
 #if IS_ENABLED(CONFIG_BUILD_TARGET_TANZANITE)
 #define FP_POWER_GPIO
+#elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+#define FP_POWER_REGULATOR
 #endif
 /*code for HQ-392059 by p-sunyuting at 2024/07/1 end*/
 
