@@ -3429,6 +3429,13 @@ skip_fall:
 
 	msdc_set_data_delay(host, final_delay);
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	if (final_delay == 0xff) {
+		dev_err(host->dev, "DDR50 tune fail,fallback to SDR50!\n");
+		mmc->caps &= ~MMC_CAP_UHS_DDR50;
+		return -EIO;
+	}
+#endif
 	dev_dbg(host->dev, "Final pad delay: %d\n", final_delay);
 	return final_delay == 0xff ? -EIO : 0;
 }
@@ -3544,6 +3551,42 @@ end:
 			host->block_bad_card, mmc->trigger_card_event);
 	}
 
+#if IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	{
+		struct device_node *np = of_find_node_by_path("/gpio107status");
+		int gpio, value;
+
+		if (!np) {
+			pr_err("fail to get gpio107status node! \n");
+			goto out;
+		}
+
+		gpio = of_get_named_gpio(np, "status-gpio", 0);
+		if (gpio < 0) {
+			pr_err("fail to get gpioNum!\n");
+			goto out;
+		}
+
+		pr_info("gpio107-status value is %d\n", gpio);
+		value = gpio_get_value(gpio);
+		if (value) {
+			pr_info("%s The Phone is Pre-revision, GPIO107 value is  %d \n",
+				__func__, value);
+			mmc->caps = (mmc->caps & ~MMC_CAP_UHS_SDR104) |
+				    MMC_CAP_UHS_SDR25 | MMC_CAP_UHS_SDR50 |
+				    MMC_CAP_UHS_DDR50;
+		} else {
+			pr_info("%s The Phone is revision, GPIO107 value is  %d \n",
+				__func__, value);
+		}
+
+		if (gpio_direction_output(gpio, 1) < 0)
+			pr_err("gpio 107 set out mode fail!\n");
+		else
+			gpio_set_value(gpio, 0);
+	}
+out:
+#endif
 	return host->card_inserted;
 }
 
