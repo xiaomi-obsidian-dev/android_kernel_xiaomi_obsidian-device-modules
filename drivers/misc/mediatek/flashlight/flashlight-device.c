@@ -15,6 +15,8 @@ const struct flashlight_device_id flashlight_id[] = {
 /*O7 code for HQ-390103 by changqi start*/
 #if IS_ENABLED(CONFIG_BUILD_TARGET_TANZANITE)
         {0, 0, 0, "flashlights-mt6789-o7", 0, 1},
+#elif IS_ENABLED(CONFIG_BUILD_TARGET_OBSIDIAN)
+	{0, 0, 0, "flashlights-mt6789", 0, 1},
 #endif
 };
 /*O7 code for HQ-390103 by changqi end*/
